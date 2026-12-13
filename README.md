@@ -25,8 +25,5 @@ cd part2 && go test -race ./...
   assuming the original leader keeps its role (the disconnect leaves little
   margin before the election timeout, and a re-election is valid Raft behavior).
 - Part 4: raised the client's per-request retry timeout from 50ms to 200ms.
-
-## Known limitations
-- Part 4: a client retry can cause a request to be applied twice if the first
-  attempt commits after the retry timeout fires. Part 5 (exactly-once
-  delivery) fixes this.
+- Part 5 delay test: the client call now has a timeout and the test asserts the error text. 
+- The duplicate branch in the updater keeps ServiceID, so every service (not just server 0) replies "duplicate" correctly.
