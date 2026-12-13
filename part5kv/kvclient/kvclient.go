@@ -125,9 +125,6 @@ FindLeader:
 
 		c.clientlog("sending %#v to %v", req, path)
 		if err := sendJSONRequest(retryCtx, path, req, resp); err != nil {
-			// Since the contexts are nested, the order of testing here matters.
-			// We have to check the parent context first - if it's done, it means
-			// we have to return.
 			if contextDone(ctx) {
 				c.clientlog("parent context done; bailing out")
 				retryCtxCancel()
@@ -140,9 +137,15 @@ FindLeader:
 				retryCtxCancel()
 				continue FindLeader
 			}
+			// Any other transport error (for example "connection refused" because
+			// the server is down) means this address is unusable: try the next one.
+			c.clientlog("transport error %v: will try next address", err)
+			c.assumedLeader = (c.assumedLeader + 1) % len(c.addrs)
 			retryCtxCancel()
-			return err
+			time.Sleep(10 * time.Millisecond) // don't spin when every server is down
+			continue FindLeader
 		}
+
 		c.clientlog("received response %#v", resp)
 
 		// No context/timeout on this request - we've actually received a response.
