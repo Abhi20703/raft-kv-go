@@ -35,5 +35,5 @@ go.work.sum
 .idea/
 raftlog.txt
 fail.txt
-
+chaos.txt
 linearizability-*.html

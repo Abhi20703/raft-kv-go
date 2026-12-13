@@ -174,6 +174,21 @@ func (cm *ConsensusModule) Submit(command any) int {
 	return -1
 }
 
+// notifyCommitReady tells commitChanSender that cm.commitIndex may have
+// advanced. cm.mu must be held. Because Stop closes the channel while holding
+// the same lock, this can never send on a closed channel. The send is
+// non-blocking: if a notification is already pending, commitChanSender will
+// read the latest commitIndex when it runs, so nothing is lost.
+func (cm *ConsensusModule) notifyCommitReady() {
+	if cm.state == Dead {
+		return
+	}
+	select {
+	case cm.newCommitReadyChan <- struct{}{}:
+	default:
+	}
+}
+
 // Stop stops this CM, cleaning up its state. This method returns quickly, but
 // it may take a bit of time (up to ~election timeout) for all goroutines to
 // exit.
@@ -181,12 +196,11 @@ func (cm *ConsensusModule) Stop() {
 	cm.dlog("CM.Stop called")
 	cm.mu.Lock()
 	cm.state = Dead
+	close(cm.newCommitReadyChan)
 	cm.mu.Unlock()
 	cm.dlog("becomes Dead")
 
-	// Close the commit notification channel, and wait for the goroutine that
-	// monitors it to exit.
-	close(cm.newCommitReadyChan)
+	// Wait for the goroutine that monitors the channel to exit.
 	cm.newCommitReadyChanWg.Wait()
 }
 
@@ -667,8 +681,8 @@ func (cm *ConsensusModule) leaderSendAEs() {
 							// Commit index changed: the leader considers new entries to be
 							// committed. Send new entries on the commit channel to this
 							// leader's clients, and notify followers by sending them AEs.
+							cm.notifyCommitReady()
 							cm.mu.Unlock()
-							cm.newCommitReadyChan <- struct{}{}
 							cm.triggerAEChan <- struct{}{}
 						} else {
 							cm.mu.Unlock()

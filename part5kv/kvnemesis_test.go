@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"math/rand"
+	"os"
+	"strconv"
 	"testing"
 	"time"
 
@@ -106,6 +108,9 @@ func TestLinearizableWithFaults(t *testing.T) {
 	h.CheckSingleLeader()
 
 	seed := time.Now().UnixNano()
+	if s := os.Getenv("CHAOS_SEED"); s != "" {
+		seed, _ = strconv.ParseInt(s, 10, 64)
+	}
 	t.Logf("seed: %d", seed)
 	keys := []string{"k0", "k1", "k2"}
 

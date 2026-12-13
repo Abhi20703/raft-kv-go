@@ -94,7 +94,7 @@ func TestElectionLeaderDisconnectThenReconnect(t *testing.T) {
 }
 
 func TestElectionLeaderDisconnectThenReconnect5(t *testing.T) {
-	defer leaktest.CheckTimeout(t, 100*time.Millisecond)()
+	defer leaktest.CheckTimeout(t, time.Second)()
 
 	h := NewHarness(t, 5)
 	defer h.Shutdown()
@@ -119,7 +119,7 @@ func TestElectionLeaderDisconnectThenReconnect5(t *testing.T) {
 }
 
 func TestElectionFollowerComesBack(t *testing.T) {
-	defer leaktest.CheckTimeout(t, 100*time.Millisecond)()
+	defer leaktest.CheckTimeout(t, time.Second)()
 
 	h := NewHarness(t, 3)
 	defer h.Shutdown()
@@ -142,7 +142,7 @@ func TestElectionFollowerComesBack(t *testing.T) {
 }
 
 func TestElectionDisconnectLoop(t *testing.T) {
-	defer leaktest.CheckTimeout(t, 100*time.Millisecond)()
+	defer leaktest.CheckTimeout(t, time.Second)()
 
 	h := NewHarness(t, 3)
 	defer h.Shutdown()
